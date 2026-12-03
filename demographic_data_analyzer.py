@@ -1,8 +1,10 @@
+from pathlib import Path
+
 import pandas as pd
 
 
 def calculate_demographic_data(print_data=True):
-    df = pd.read_csv("adult.data.csv")
+    df = pd.read_csv(Path(__file__).resolve().parent / "adult.data.csv")
 
     race_count = df["race"].value_counts()
     average_age_men = round(df.loc[df["sex"] == "Male", "age"].mean(), 1)
@@ -25,9 +27,7 @@ def calculate_demographic_data(print_data=True):
     rich_percentage = round((min_workers["salary"] == ">50K").mean() * 100, 1)
 
     country_percentage = (
-        df.loc[df["salary"] == ">50K", "native-country"].value_counts()
-        / df["native-country"].value_counts()
-        * 100
+        df["salary"].eq(">50K").groupby(df["native-country"]).mean() * 100
     )
     highest_earning_country = country_percentage.idxmax()
     highest_earning_country_percentage = round(country_percentage.max(), 1)
